@@ -1,0 +1,19 @@
+---
+# JSON incompleto via -e @fixtures/... → il playbook deve fallire.
+# Converge resta verde solo se il fallimento avviene (altrimenti fail esplicito).
+- name: Run task file (successo)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    molecule_result_file: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/playbook-result.txt"
+  tasks:
+    - name: Converge — valutazione-perimetro con extra-vars JSON valide
+      ansible.builtin.include_tasks: ../../tasks/validate-snow-input.yml
+
+    - name: Scrivi marker di successo
+      ansible.builtin.copy:
+        dest: "{{ molecule_result_file }}"
+        content: |
+          status=success
+        mode: "0644"

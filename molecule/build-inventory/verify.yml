@@ -1,0 +1,55 @@
+---
+- name: Verify — inventory costruita da build-inventory.yml
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    inventory_snapshot_file: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/inventory-snapshot.json"
+    fixture_path: "{{ lookup('env', 'MOLECULE_SCENARIO_DIRECTORY') }}/fixtures/snow-input.valid.json"
+  tasks:
+    - name: Carica snapshot inventory
+      ansible.builtin.slurp:
+        src: "{{ inventory_snapshot_file }}"
+      register: snapshot_slurp
+
+    - name: Carica fixture JSON
+      ansible.builtin.set_fact:
+        snapshot: "{{ snapshot_slurp.content | b64decode | from_json }}"
+        fixture: "{{ lookup('file', fixture_path) | from_json }}"
+
+    - name: Estrai host attesi (ip) e gruppi attesi
+      ansible.builtin.set_fact:
+        expected_ips: "{{ fixture.target_hosts | map(attribute='ip') | list }}"
+        expected_groups: "{{ fixture.target_hosts | map(attribute='gruppo') | unique | list }}"
+
+    - name: Ogni gruppo atteso esiste nello snapshot
+      ansible.builtin.assert:
+        that:
+          - item in snapshot.groups
+          - snapshot.groups[item] is sequence
+          - snapshot.groups[item] | length >= 1
+        fail_msg: "Gruppo '{{ item }}' assente o vuoto nell'inventory costruita"
+        success_msg: "Gruppo '{{ item }}' presente ({{ snapshot.groups[item] | length }} host)"
+      loop: "{{ expected_groups }}"
+
+    - name: Ogni IP di target_hosts è nell'inventory (gruppo corretto)
+      ansible.builtin.assert:
+        that:
+          - item.ip in snapshot.groups[item.gruppo]
+        fail_msg: >-
+          Host {{ item.hostname }} ({{ item.ip }}) non trovato nel gruppo '{{ item.gruppo }}'.
+          Membri={{ snapshot.groups[item.gruppo] | default([]) }}
+        success_msg: "{{ item.ip }} ∈ {{ item.gruppo }}"
+      loop: "{{ fixture.target_hosts }}"
+      loop_control:
+        label: "{{ item.hostname }} → {{ item.gruppo }}"
+
+    - name: Conteggio host nel gruppo all coincide con target_hosts
+      ansible.builtin.assert:
+        that:
+          - (snapshot.groups['all'] | difference(['localhost']) | length) >= (expected_ips | length)
+          - expected_ips | difference(snapshot.groups['all']) | length == 0
+        fail_msg: >-
+          Inventory incompleta. attesi={{ expected_ips }}
+          all={{ snapshot.groups['all'] }}
+        success_msg: "Tutti gli IP di target_hosts sono in groups['all']"

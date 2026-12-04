@@ -1,0 +1,24 @@
+---
+version: 3
+
+images:
+  base_image:
+    name: registry.redhat.io/ansible-automation-platform-26/ee-supported-rhel9:2.0-1794537500
+
+additional_build_files:
+  - src: ansible.cfg
+    dest: configs
+
+additional_build_steps:
+  prepend_galaxy:
+    - ENV ANSIBLE_CONFIG=/build/configs/ansible.cfg
+  prepend_base:
+    - RUN microdnf install -y dnf gcc python3.12-devel systemd-devel pkgconfig libxml2-devel libxslt-devel && microdnf clean all
+    - RUN echo "strict=False" >> /etc/dnf/dnf.conf
+
+dependencies:
+  python: requirements.txt
+  galaxy: requirements.yml
+  python_interpreter:
+    package_system: python3.12
+    python_path: /usr/bin/python3.12

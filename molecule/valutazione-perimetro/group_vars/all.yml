@@ -1,0 +1,4 @@
+---
+# Solo connection: il payload SNow arriva via --extra-vars @fixtures/...json
+ansible_connection: local
+ansible_python_interpreter: "{{ ansible_playbook_python | default('/usr/bin/python3') }}"

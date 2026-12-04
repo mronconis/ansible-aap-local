@@ -1,0 +1,49 @@
+---
+# Simula: ansible-playbook playbooks/valutazione-perimetro.yml -e @input.json
+dependency:
+  name: galaxy
+  enabled: false
+
+driver:
+  name: default
+
+platforms:
+  - name: localhost
+
+provisioner:
+  name: ansible
+  config_options:
+    defaults:
+      gathering: explicit
+      host_key_checking: false
+      interpreter_python: auto_silent
+  ansible_args:
+    - --extra-vars
+    - "@fixtures/snow-input.valid.json"
+  inventory:
+    hosts:
+      all:
+        hosts:
+          localhost:
+            ansible_connection: local
+            ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    links:
+      group_vars: group_vars
+  playbooks:
+    create: create.yml
+    converge: converge.yml
+    verify: verify.yml
+    destroy: destroy.yml
+
+verifier:
+  name: ansible
+
+scenario:
+  name: valutazione-perimetro
+  test_sequence:
+    - dependency
+    - syntax
+    - create
+    - converge
+    - verify
+    - destroy

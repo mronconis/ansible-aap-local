@@ -1,0 +1,244 @@
+# SPDX-License-Identifier: MIT-0
+---
+# Validazione puntuale delle extra-vars (JSON via -e @file.json)
+# secondo le proprietà radice di files/json/schema/snow-input-schema.json
+#
+#   ansible-playbook playbooks/valutazione-perimetro.yml -e @input.json
+
+# ---------------------------------------------------------------------------
+# business_service_id (string, minLength 1, required)
+# ---------------------------------------------------------------------------
+- name: "Validate root: business_service_id"
+  ansible.builtin.assert:
+    that:
+      - business_service_id is defined
+      - business_service_id is string
+      - business_service_id | length >= 1
+    fail_msg: >-
+      'business_service_id' è obbligatorio, deve essere stringa non vuota
+      (valore={{ business_service_id | default('UNDEFINED') }})
+    success_msg: "business_service_id OK"
+  delegate_to: localhost
+
+# ---------------------------------------------------------------------------
+# business_service (string, minLength 1, required)
+# ---------------------------------------------------------------------------
+- name: "Validate root: business_service"
+  ansible.builtin.assert:
+    that:
+      - business_service is defined
+      - business_service is string
+      - business_service | length >= 1
+    fail_msg: >-
+      'business_service' è obbligatorio, deve essere stringa non vuota
+      (valore={{ business_service | default('UNDEFINED') }})
+    success_msg: "business_service OK"
+  delegate_to: localhost
+
+# ---------------------------------------------------------------------------
+# patching_type (string, minLength 1, required)
+# ---------------------------------------------------------------------------
+- name: "Validate root: patching_type"
+  ansible.builtin.assert:
+    that:
+      - patching_type is defined
+      - patching_type is string
+      - patching_type | length >= 1
+    fail_msg: >-
+      'patching_type' è obbligatorio, deve essere stringa non vuota
+      (valore={{ patching_type | default('UNDEFINED') }})
+    success_msg: "patching_type OK"
+  delegate_to: localhost
+
+# ---------------------------------------------------------------------------
+# service_change_id (string, minLength 1, required)
+# ---------------------------------------------------------------------------
+- name: "Validate root: service_change_id"
+  ansible.builtin.assert:
+    that:
+      - service_change_id is defined
+      - service_change_id is string
+      - service_change_id | length >= 1
+    fail_msg: >-
+      'service_change_id' è obbligatorio, deve essere stringa non vuota
+      (valore={{ service_change_id | default('UNDEFINED') }})
+    success_msg: "service_change_id OK"
+  delegate_to: localhost
+
+# ---------------------------------------------------------------------------
+# service_chage_tasks (array di {task_id, task_name}, required)
+# ---------------------------------------------------------------------------
+- name: "Validate root: service_chage_tasks (tipo)"
+  ansible.builtin.assert:
+    that:
+      - service_chage_tasks is defined
+      - service_chage_tasks is sequence
+      - service_chage_tasks is not string
+    fail_msg: >-
+      'service_chage_tasks' è obbligatorio e deve essere un array
+      (valore={{ service_chage_tasks | default('UNDEFINED') }})
+    success_msg: "service_chage_tasks tipo OK"
+  delegate_to: localhost
+
+- name: "Validate root: service_chage_tasks (elementi)"
+  ansible.builtin.assert:
+    that:
+      - item.task_id is defined
+      - item.task_id is string
+      - item.task_id | length >= 1
+      - item.task_name is defined
+      - item.task_name is string
+      - item.task_name | length >= 1
+    fail_msg: >-
+      service_chage_tasks[{{ ansible_loop.index0 }}] non valido:
+      richiesti task_id e task_name (stringhe non vuote). item={{ item }}
+    success_msg: "service_chage_tasks[{{ ansible_loop.index0 }}] OK"
+  loop: "{{ service_chage_tasks }}"
+  loop_control:
+    extended: true
+    label: "{{ item.task_id | default('?') }}"
+  delegate_to: localhost
+
+# ---------------------------------------------------------------------------
+# target_hosts (array minItems 1, required)
+# ---------------------------------------------------------------------------
+- name: "Validate root: target_hosts (tipo e minItems)"
+  ansible.builtin.assert:
+    that:
+      - target_hosts is defined
+      - target_hosts is sequence
+      - target_hosts is not string
+      - target_hosts | length >= 1
+    fail_msg: >-
+      'target_hosts' è obbligatorio, deve essere un array con almeno 1 elemento
+      (len={{ target_hosts | default([]) | length }})
+    success_msg: "target_hosts tipo OK ({{ target_hosts | length }} host)"
+  delegate_to: localhost
+
+- name: "Validate root: target_hosts (campi obbligatori per host)"
+  ansible.builtin.assert:
+    that:
+      - item.ip is defined
+      - item.ip is string
+      - item.ip | length >= 1
+      - item.hostname is defined
+      - item.hostname is string
+      - item.hostname | length >= 1
+      - item.gruppo is defined
+      - item.gruppo is string
+      - item.gruppo | length >= 1
+      - item.env is defined
+      - item.env is string
+      - item.env | length >= 1
+      - item.location is defined
+      - item.location is string
+      - item.location | length >= 1
+      - item.virtual is defined
+      - item.virtual is boolean
+      - item.class is defined
+      - item.class is string
+      - item.class | length >= 1
+      - item.os is defined
+      - item.os is string
+      - item.os | length >= 1
+      - item.os_version is defined
+      - item.os_version is string
+      - item.os_version | length >= 1
+      - item.services is defined
+      - item.services is sequence
+      - item.services is not string
+      - item.packages is defined
+      - item.packages is sequence
+      - item.packages is not string
+      - item.backup is defined
+      - item.backup is boolean
+    fail_msg: >-
+      target_hosts[{{ ansible_loop.index0 }}] ({{ item.hostname | default(item.ip | default('?')) }})
+      non conforme allo schema. Campi richiesti: ip, hostname, gruppo, env, location,
+      virtual, class, os, os_version, services, packages, backup.
+    success_msg: "target_hosts[{{ ansible_loop.index0 }}] {{ item.hostname }} OK"
+  loop: "{{ target_hosts }}"
+  loop_control:
+    extended: true
+    label: "{{ item.hostname | default(item.ip | default('?')) }}"
+  delegate_to: localhost
+
+- name: "Validate root: target_hosts.ip (formato IPv4)"
+  ansible.builtin.assert:
+    that:
+      - item.ip is match('^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$')
+    fail_msg: >-
+      target_hosts[{{ ansible_loop.index0 }}].ip non è un IPv4 valido: '{{ item.ip }}'
+    success_msg: "target_hosts[{{ ansible_loop.index0 }}].ip OK"
+  loop: "{{ target_hosts }}"
+  loop_control:
+    extended: true
+    label: "{{ item.ip }}"
+  delegate_to: localhost
+
+- name: "Validate root: target_hosts.services (nomi)"
+  ansible.builtin.assert:
+    that:
+      - item.1.name is defined
+      - item.1.name is string
+      - item.1.name | length >= 1
+    fail_msg: >-
+      target_hosts[{{ item.0.hostname | default('?') }}].services[].name non valido: {{ item.1 }}
+    success_msg: "target_hosts[{{ item.0.hostname }}].services name OK"
+  loop: "{{ target_hosts | subelements('services', skip_missing=True) }}"
+  loop_control:
+    label: "{{ item.0.hostname | default('?') }}/{{ item.1.name | default('?') }}"
+  delegate_to: localhost
+
+- name: "Validate root: target_hosts.packages (cve, name, version)"
+  ansible.builtin.assert:
+    that:
+      - item.1.cve is defined
+      - item.1.cve is string
+      - item.1.cve is match('^CVE-[0-9]{4}-[0-9]{4,}$')
+      - item.1.name is defined
+      - item.1.name is string
+      - item.1.name | length >= 1
+      - item.1.version is defined
+      - item.1.version is string
+      - item.1.version | length >= 1
+    fail_msg: >-
+      target_hosts packages non valido su {{ item.0.hostname | default('?') }}:
+      richiesti cve (CVE-YYYY-NNNN), name, version. item={{ item.1 }}
+    success_msg: "package {{ item.1.name }} OK"
+  loop: "{{ target_hosts | subelements('packages', skip_missing=True) }}"
+  loop_control:
+    label: "{{ item.0.hostname | default('?') }}/{{ item.1.name | default('?') }}"
+  delegate_to: localhost
+
+# ---------------------------------------------------------------------------
+# control_m (boolean, required)
+# ---------------------------------------------------------------------------
+- name: "Validate root: control_m"
+  ansible.builtin.assert:
+    that:
+      - control_m is defined
+      - control_m is boolean
+    fail_msg: >-
+      'control_m' è obbligatorio e deve essere boolean
+      (valore={{ control_m | default('UNDEFINED') }})
+    success_msg: "control_m OK"
+  delegate_to: localhost
+
+# ---------------------------------------------------------------------------
+# courtesy_page (boolean, required)
+# ---------------------------------------------------------------------------
+- name: "Validate root: courtesy_page"
+  ansible.builtin.assert:
+    that:
+      - courtesy_page is defined
+      - courtesy_page is boolean
+    fail_msg: >-
+      'courtesy_page' è obbligatorio e deve essere boolean
+      (valore={{ courtesy_page | default('UNDEFINED') }})
+    success_msg: "courtesy_page OK"
+  delegate_to: localhost
+
+- name: SNow input root properties validated
+  ansible.builtin.debug:
+    msg: "Tutte le proprietà radice delle extra-vars sono valide"

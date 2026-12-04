@@ -1,0 +1,9 @@
+---
+- name: Destroy (noop — driver default / localhost)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Niente da distruggere
+      ansible.builtin.debug:
+        msg: "Driver default — nessuna istanza da rimuovere"

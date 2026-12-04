@@ -1,0 +1,7 @@
+- name: SNow Error Notify
+  hosts: localhost
+  gather_facts: true 
+  tasks:
+    - name: Error notify
+      ansible.builtin.debug:
+        msg: "..."

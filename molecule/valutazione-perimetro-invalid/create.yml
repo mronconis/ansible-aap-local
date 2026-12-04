@@ -1,0 +1,9 @@
+---
+- name: Create (noop — driver default / localhost)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Niente da creare
+      ansible.builtin.debug:
+        msg: "Driver default — nessuna istanza da provisioning"

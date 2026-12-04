@@ -1,0 +1,16 @@
+---
+ansible-navigator:
+  ansible-builder:
+    workdir: ansible-ee
+  execution-environment:
+    container-engine: podman
+    enabled: true
+    image: quay.io/mronconi/ansible-ee:1.0.0
+    pull:
+      policy: missing
+    volume-mounts:
+    - dest: /runner/project
+      options: Z
+      src: ./
+  playbook-artifact:
+    enable: false
