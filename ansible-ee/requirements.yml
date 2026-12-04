@@ -1,0 +1,11 @@
+---
+collections:   
+  - name: community.general
+    version: 11.4.10
+  - name: servicenow.itsm
+    version: 2.17.0
+  - name: microsoft.mecm
+    version: 2.1.0
+  - name: ansible.utils
+    version: 6.1.1
+ 

@@ -1,0 +1,26 @@
+---
+- name: Verify — esecuzione conclusa con errori
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    molecule_result_file: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/playbook-result.txt"
+  tasks:
+    - name: Leggi esito del converge
+      ansible.builtin.slurp:
+        src: "{{ molecule_result_file }}"
+      register: playbook_result_slurp
+
+    - name: Decodifica esito
+      ansible.builtin.set_fact:
+        playbook_result: "{{ playbook_result_slurp.content | b64decode }}"
+
+    - name: Conferma esecuzione con errori
+      ansible.builtin.assert:
+        that:
+          - "'status=failed' in playbook_result"
+          - "'status=success' not in playbook_result"
+        fail_msg: >
+          Atteso esito con errori, trovato:
+          {{ playbook_result }}
+        success_msg: "Verify OK — playbook concluso con errori (come atteso)"

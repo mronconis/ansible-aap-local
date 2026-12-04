@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT-0
+---
+# Costruisce l'inventory in-memory da target_hosts (extra-vars).
+# Ogni host è aggiunto con hostname=ip e group=gruppo.
+
+- name: Add host to inventory
+  ansible.builtin.add_host:
+    name: "{{ item.ip }}"
+    hostname: "{{ item.ip }}"
+    groups: "{{ item.gruppo }}"
+    # Metadati utili per play successivi
+    ansible_host: "{{ item.ip }}"
+    inventory_hostname_label: "{{ item.hostname }}"
+    env: "{{ item.env }}"
+    location: "{{ item.location }}"
+    os: "{{ item.os }}"
+    os_version: "{{ item.os_version }}"
+

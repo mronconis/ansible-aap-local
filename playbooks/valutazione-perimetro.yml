@@ -1,0 +1,15 @@
+---
+- name: Valutazione perimetro
+  hosts: localhost
+  gather_facts: false
+  tasks:
+
+    - name: SNow Input Validation
+      ansible.builtin.include_tasks: ../tasks/validate-snow-input.yml
+
+    - name: Build Inventory
+      ansible.builtin.include_tasks: ../tasks/build-inventory.yml
+      loop: "{{ target_hosts }}"
+      loop_control:
+        label: "{{ item.hostname | default(item.ip) }} → {{ item.gruppo }}"
+

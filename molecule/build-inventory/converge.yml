@@ -1,0 +1,31 @@
+---
+# add_host vale solo per la run corrente: snapshot su file per il verify.
+- name: Converge — build inventory da target_hosts
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    inventory_snapshot_file: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/inventory-snapshot.json"
+  tasks:
+    - name: Build Inventory
+      ansible.builtin.include_tasks: ../../tasks/build-inventory.yml
+
+    - name: Snapshot gruppi in-memory (post add_host)
+      ansible.builtin.copy:
+        dest: "{{ inventory_snapshot_file }}"
+        content: "{{ {'groups': groups, 'expected_hosts': target_hosts} | to_nice_json }}"
+        mode: "0644"
+
+    - name: Mostra inventory costruita
+      ansible.builtin.debug:
+        msg: "groups={{ groups | dict2items | selectattr('key', 'ne', 'all') | selectattr('key', 'ne', 'ungrouped') | list }}"
+
+# Play successivo nella stessa run: verifica che gli host siano raggiungibili via group
+- name: Converge — ping inventory dinamica (gruppo da fixture)
+  hosts: APP
+  gather_facts: false
+  connection: local
+  tasks:
+    - name: Host presente nell'inventory dinamica
+      ansible.builtin.debug:
+        msg: "host={{ inventory_hostname }} label={{ inventory_hostname_label | default('n/a') }} group=APP"

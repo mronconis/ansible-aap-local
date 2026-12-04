@@ -1,0 +1,37 @@
+{
+  "business_service": "Portale Clienti",
+  "patching_type": "security",
+  "service_change_id": "CHG0045678",
+  "service_chage_tasks": [
+    {
+      "task_id": "CTASK001",
+      "task_name": "Pre-check perimetro"
+    }
+  ],
+  "target_hosts": [
+    {
+      "ip": "10.10.20.31",
+      "hostname": "app01.lab.local",
+      "gruppo": "APP",
+      "env": "DEV",
+      "location": "DC1",
+      "virtual": true,
+      "class": "Linux Server",
+      "os": "RHEL",
+      "os_version": "9.4",
+      "services": [
+        { "name": "httpd" }
+      ],
+      "packages": [
+        {
+          "cve": "CVE-2026-35406",
+          "name": "openssl",
+          "version": "3.0.7-28.el9"
+        }
+      ],
+      "backup": true
+    }
+  ],
+  "control_m": false,
+  "courtesy_page": true
+}

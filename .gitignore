@@ -1,0 +1,11 @@
+.bin/
+.env
+*.log
+.DS_Store
+auth.json
+pull-secret.json
+tmp/
+.molecule/
+.cache/
+*.retry
+.venv/

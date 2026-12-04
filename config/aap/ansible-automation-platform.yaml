@@ -1,0 +1,40 @@
+---
+# AAP 2.6.x — lab locale su kind
+# Hub/EDA disabilitati (meno RAM; Hub richiede storage RWX)
+apiVersion: aap.ansible.com/v1alpha1
+kind: AnsibleAutomationPlatform
+metadata:
+  name: aap
+  namespace: aap
+spec:
+  no_log: false
+  image_pull_policy: IfNotPresent
+  image_pull_secrets:
+    - redhat-operators-pull-secret
+
+  service_type: NodePort
+  nodeport_port: 30080
+  ingress_type: none
+
+  database:
+    postgres_data_volume_init: true
+    resource_requirements:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 2Gi
+    storage_requirements:
+      requests:
+        storage: 20Gi
+
+  controller:
+    disabled: false
+    replicas: 1
+
+  hub:
+    disabled: true
+
+  eda:
+    disabled: true
